@@ -42,14 +42,14 @@ namespace StudyDeck.Database
         }
 
 
-        public int DeleteStack(int stackId)
+        public void DeleteStack(string stackName)
         {
             using (var connection = new SqlConnection(_connectionString))
             {
                 connection.Open();
-                var command = new SqlCommand("DELETE FROM Stacks WHERE Id = @Id", connection);
-                command.Parameters.AddWithValue("@Id", stackId);
-                return command.ExecuteNonQuery();
+                var command = new SqlCommand("DELETE FROM Stacks WHERE Name = @stackName", connection);
+                command.Parameters.AddWithValue("@Name", stackName);
+                command.ExecuteNonQuery();
             }
         }
 

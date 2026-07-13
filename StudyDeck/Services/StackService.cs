@@ -19,30 +19,46 @@ namespace StudyDeck.Services
         public void InsertStack()
         {
 
-            AnsiConsole.MarkupLine("[bold yellow]Enter the name of the Stack that you want to insert");
-            StringBuilder Name = new StringBuilder();
-            Name.Append(AnsiConsole.Ask<string>("Stack Name: "));
-            
-           
-            string stackName = Name.ToString().Trim();
-            _db.InsertStack(stackName);
-            AnsiConsole.MarkupLine($"[bold green]Stack '{stackName}' inserted successfully![/]");
+            string? stackName = _validator.ValidateStackName();
+            if (_validator.IsValidStackName(stackName))
+            {
+                
+                _db.InsertStack(stackName);
+                AnsiConsole.MarkupLine($"[bold green]Stack '{stackName}' inserted successfully![/]");
+
+            }
+            else
+            {
+                AnsiConsole.MarkupLine($"[bold red]Insertion operation Failed..[/]");
+                return;
+            }
+                
         }
 
         public void DeleteStack()
         {
-            AnsiConsole.MarkupLine("[bold yellow]Enter the name of the Stack that you want to delete");
-            StringBuilder Name = new StringBuilder();
-            Name.Append(AnsiConsole.Ask<string>("Stack Name: "));
-            while(!_validator.ValidateStackName(Name.ToString()))
+            string? stackName = _validator.ValidateStackName();
+            if (_validator.IsValidStackName(stackName))
             {
-                AnsiConsole.MarkupLine("[bold red]Invalid stack name. Please enter a valid stack name (3-50 characters).[/]");
-                Name.Clear();
-                Name.Append(AnsiConsole.Ask<string>("Stack Name: "));
+                int count = _db.IsStackExists(stackName);
+                if (count >0)
+                {
+                    _db.DeleteStack(stackName);
+                    AnsiConsole.MarkupLine($"[bold green]Stack '{stackName}' deleted successfully![/]");
+                }
+                else
+                {
+                    AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' does not exist.[/]");
+                }
             }
-
-            
+            else
+            {
+                AnsiConsole.MarkupLine($"[bold red]Deletion operation Failed..[/]");
+                return;
+            }
         }
+
+         
 
         }
     }
