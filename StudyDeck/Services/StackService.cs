@@ -20,7 +20,7 @@ namespace StudyDeck.Services
         {
 
             string? stackName = _validator.ValidateStackName();
-            if (_validator.IsValidStackName(stackName))
+            if (stackName != null)
             {
                 
                 _db.InsertStack(stackName);
@@ -38,7 +38,7 @@ namespace StudyDeck.Services
         public void DeleteStack()
         {
             string? stackName = _validator.ValidateStackName();
-            if (_validator.IsValidStackName(stackName))
+            if (stackName != null)
             {
                 int count = _db.IsStackExists(stackName);
                 if (count >0)

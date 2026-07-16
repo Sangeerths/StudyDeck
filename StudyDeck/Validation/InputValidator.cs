@@ -1,8 +1,11 @@
 ﻿using Spectre.Console;
+using StudyDeck.Models;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Threading.Channels;
+using System.Transactions;
 
 namespace StudyDeck.Validation
 {
@@ -21,7 +24,7 @@ namespace StudyDeck.Validation
                     return null;
                 }
                 Name.Append(Console.ReadLine());
-                if (Name.ToString().Length < 3 || Name.ToString().Length > 50)
+                if (Name.ToString().Length < 3 || Name.ToString().Length > 50 || string.IsNullOrWhiteSpace(Name.ToString().Trim()))
                 {
                     AnsiConsole.MarkupLine("[bold red]Invalid stack name. Please enter a valid stack name (3-50 characters).[/]");
                     Name.Clear();
@@ -35,14 +38,53 @@ namespace StudyDeck.Validation
 
         }
 
-        public bool IsValidStackName(string stackName)
+        public FlashCard? ValidateFlashCard()
         {
-            if (string.IsNullOrWhiteSpace(stackName) || stackName.Length < 3 || stackName.Length > 50)
+            FlashCard flashCard = new FlashCard();
+            bool isFlash = false;
+            while (!isFlash)
             {
-                return false;
+                AnsiConsole.MarkupLine("[bold yellow]Enter the Front of the FlashCard... or to go back Press ESC[/]");
+                var keyInfo = Console.ReadKey(intercept: true);
+                if (keyInfo.Key == ConsoleKey.Escape)
+                {
+                    return null;
+                }
+                flashCard.Front = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(flashCard.Front))
+                {
+                    AnsiConsole.MarkupLine("[bold red]Invalid stack name. Please enter a valid stack name (3-50 characters).[/]");
+                    flashCard.Front = "";
+                }
+                else
+                {
+                    isFlash = true;
+                }
             }
-            return true;
+            isFlash = false;
+            while (!isFlash)
+            {
+                AnsiConsole.MarkupLine("[bold yellow]Enter the Back of the FlashCard... or to go back Press ESC[/]");
+                var keyInfo = Console.ReadKey(intercept: true);
+                if (keyInfo.Key == ConsoleKey.Escape)
+                {
+                    return null;
+                }
+                flashCard.Front = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(flashCard.Front))
+                {
+                    AnsiConsole.MarkupLine("[bold red]Invalid stack name. Please enter a valid stack name (3-50 characters).[/]");
+                    flashCard.Back = "";
+                }
+                else
+                {
+                    isFlash = true;
+                }
+            }
+
+            return flashCard;
         }
+       
     }
 
 }
