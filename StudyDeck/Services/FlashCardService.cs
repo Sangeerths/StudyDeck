@@ -4,43 +4,109 @@ using StudyDeck.Models;
 using StudyDeck.Validation;
 using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace StudyDeck.Services
 {
-    internal class FlashCardService
+    public class FlashCardService
     {
         private readonly InputValidator _validator;
-        private readonly StackService _stackService;
         private readonly DbSession _dbSession;
+
         public FlashCardService()
         {
             _validator = new InputValidator();
-            _stackService = new StackService();
             _dbSession = new DbSession();
         }
 
-        public void InsertFlashCard(string stackName)
+        public void InsertFlashCard()
         {
-            FlashCard flashCard = _validator.ValidateFlashCard();
-            if(flashCard == null )
+            string stackName = _validator.ValidateStackName();
+            if (string.IsNullOrEmpty(stackName))
             {
-                AnsiConsole.WriteLine("[red]Flash Card Inserstion Unsuccessful, Please try again");
+                return;
             }
-            else
+            if (_dbSession.IsStackExists(stackName) <= 0)
             {
-
-            } 
-        }
-
-        public void DeleteFlashCard(string stackName, int flashcardId)
-        {
-
-        }
-
-        public void UpdateFlashCard()
-        {
+                AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' does not exist.[/]");
+                return;
+            }
             
+            FlashCard? flashCard = _validator.ValidateFlashCard();
+            if (flashCard == null)
+            {
+                AnsiConsole.MarkupLine("[bold red]Flash Card insertion unsuccessful, please try again.[/]");
+                return;
+            }
+
+            _dbSession.InsertFlashCard(stackName, flashCard.Question, flashCard.Answer);
+            AnsiConsole.MarkupLine("[bold green]Flash Card inserted successfully![/]");
+        }
+
+        public void DeleteFlashCard()
+        {
+            string stackName = _validator.ValidateStackName();
+            if (string.IsNullOrEmpty(stackName))
+            {
+                return;
+            }
+            if (_dbSession.IsStackExists(stackName) <= 0)
+            {
+                AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' does not exist.[/]");
+                return;
+            }
+            int flashcardId = _validator.ValidateId();
+            if(flashcardId ==-1)
+            {
+                return;
+            }
+            if (_dbSession.IsFlashCardExists(flashcardId) <= 0)
+            {
+                AnsiConsole.MarkupLine($"[bold red]FlashCard with id {flashcardId} does not exist.[/]");
+                return;
+            }
+
+            _dbSession.DeleteFlashCard(flashcardId);
+            AnsiConsole.MarkupLine("[bold green]Flash Card deleted successfully![/]");
+        }
+
+        public void UpdateFlashCard(string stackName, int flashcardId)
+        {
+            if (_dbSession.IsFlashCardExists(flashcardId) <= 0)
+            {
+                AnsiConsole.MarkupLine($"[bold red]FlashCard with id {flashcardId} does not exist.[/]");
+                return;
+            }
+
+            FlashCard? updated = _validator.ValidateFlashCard();
+            if (updated == null)
+            {
+                AnsiConsole.MarkupLine("[bold red]Flash Card update unsuccessful, please try again.[/]");
+                return;
+            }
+
+            _dbSession.UpdateFlashCard(flashcardId, updated.Question, updated.Answer);
+            AnsiConsole.MarkupLine("[bold green]Flash Card updated successfully![/]");
+        }
+
+        public void ViewAllFlashCards(string stackName)
+        {
+            List<FlashCard> cards = _dbSession.GetFlashCardsByStack(stackName);
+
+            if (cards.Count == 0)
+            {
+                AnsiConsole.MarkupLine($"[yellow]No flashcards found in stack '{stackName}'.[/]");
+                return;
+            }
+
+            var table = new Table()
+                .AddColumn("Id")
+                .AddColumn("Front")
+                .AddColumn("Back");
+
+            foreach (var card in cards)
+                table.AddRow(card.Id.ToString(), card.Question, card.Answer);
+
+            AnsiConsole.Write(table);
         }
     }
 }
