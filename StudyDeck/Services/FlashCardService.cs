@@ -23,11 +23,14 @@ namespace StudyDeck.Services
             string stackName = _validator.ValidateStackName();
             if (string.IsNullOrEmpty(stackName))
             {
+                _validator.Pause();
                 return;
             }
-            if (_dbSession.IsStackExists(stackName) <= 0)
+            int stackId = _dbSession.GetStackId(stackName);
+            if(stackId == -1)
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' does not exist.[/]");
+                _validator.Pause();
                 return;
             }
             
@@ -35,11 +38,13 @@ namespace StudyDeck.Services
             if (flashCard == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Flash Card insertion unsuccessful, please try again.[/]");
+                _validator.Pause();
                 return;
             }
 
-            _dbSession.InsertFlashCard(stackName, flashCard.Question, flashCard.Answer);
+            _dbSession.InsertFlashCard(stackId, flashCard.Question, flashCard.Answer);
             AnsiConsole.MarkupLine("[bold green]Flash Card inserted successfully![/]");
+            _validator.Pause();
         }
 
         public void DeleteFlashCard()
@@ -47,33 +52,53 @@ namespace StudyDeck.Services
             string stackName = _validator.ValidateStackName();
             if (string.IsNullOrEmpty(stackName))
             {
+                _validator.Pause();
                 return;
             }
             if (_dbSession.IsStackExists(stackName) <= 0)
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' does not exist.[/]");
+                _validator.Pause();
                 return;
             }
+            
             int flashcardId = _validator.ValidateId();
             if(flashcardId ==-1)
             {
+                _validator.Pause();
                 return;
             }
             if (_dbSession.IsFlashCardExists(flashcardId) <= 0)
             {
                 AnsiConsole.MarkupLine($"[bold red]FlashCard with id {flashcardId} does not exist.[/]");
+                _validator.Pause();
                 return;
             }
 
             _dbSession.DeleteFlashCard(flashcardId);
             AnsiConsole.MarkupLine("[bold green]Flash Card deleted successfully![/]");
+            _validator.Pause();
         }
 
-        public void UpdateFlashCard(string stackName, int flashcardId)
+        public void UpdateFlashCard()
         {
+            string stackName = _validator.ValidateStackName();
+            if (string.IsNullOrEmpty(stackName))
+            {
+                _validator.Pause();
+                return;
+            }
+            int flashcardId = _validator.ValidateId();
+            if (flashcardId == -1) 
+            {
+                _validator.Pause();
+                return;
+            }
+
             if (_dbSession.IsFlashCardExists(flashcardId) <= 0)
             {
                 AnsiConsole.MarkupLine($"[bold red]FlashCard with id {flashcardId} does not exist.[/]");
+                _validator.Pause();
                 return;
             }
 
@@ -81,20 +106,36 @@ namespace StudyDeck.Services
             if (updated == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Flash Card update unsuccessful, please try again.[/]");
+                _validator.Pause();
                 return;
             }
 
             _dbSession.UpdateFlashCard(flashcardId, updated.Question, updated.Answer);
             AnsiConsole.MarkupLine("[bold green]Flash Card updated successfully![/]");
+            _validator.Pause();
         }
 
-        public void ViewAllFlashCards(string stackName)
+        public void ViewAllFlashCards( )
         {
-            List<FlashCard> cards = _dbSession.GetFlashCardsByStack(stackName);
+            string stackName = _validator.ValidateStackName();
+            if (string.IsNullOrEmpty(stackName))
+            {
+                _validator.Pause();
+                return;
+            }
+            int stackId = _dbSession.GetStackId(stackName);
+            if(stackId == -1)
+            {
+                AnsiConsole.WriteLine("[bold red]Wrong Stack[/]");
+                _validator.Pause();
+                return;
+            }
+            List<FlashCard> cards = _dbSession.GetFlashCardsByStack(stackId);
 
             if (cards.Count == 0)
             {
                 AnsiConsole.MarkupLine($"[yellow]No flashcards found in stack '{stackName}'.[/]");
+                _validator.Pause();
                 return;
             }
 
@@ -107,6 +148,7 @@ namespace StudyDeck.Services
                 table.AddRow(card.Id.ToString(), card.Question, card.Answer);
 
             AnsiConsole.Write(table);
+            _validator.Pause();
         }
     }
 }

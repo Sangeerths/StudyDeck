@@ -1,5 +1,6 @@
 ﻿using Spectre.Console;
 using StudyDeck.Database;
+using StudyDeck.Models;
 using StudyDeck.Validation;
 using System;
 using System.Collections.Generic;
@@ -22,17 +23,22 @@ namespace StudyDeck.Services
             if (stackName == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Insertion operation Failed..[/]");
+                _validator.Pause();
                 return;
             }
 
             if (_db.IsStackExists(stackName) > 0)
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' already exists.[/]");
+                _validator.Pause();
                 return;
             }
 
             _db.InsertStack(stackName);
             AnsiConsole.MarkupLine($"[bold green]Stack '{stackName}' inserted successfully![/]");
+            _validator.Pause();
+
+
         }
 
         public void DeleteStack()
@@ -41,6 +47,7 @@ namespace StudyDeck.Services
             if (stackName == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Deletion operation Failed..[/]");
+                _validator.Pause();
                 return;
             }
 
@@ -48,60 +55,74 @@ namespace StudyDeck.Services
             {
                 _db.DeleteStack(stackName);
                 AnsiConsole.MarkupLine($"[bold green]Stack '{stackName}' deleted successfully![/]");
+
             }
             else
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' does not exist.[/]");
             }
+            _validator.Pause();
         }
 
         public void UpdateStack()
         {
-            string? oldName = _validator.ValidateStackName();
+            string? oldName = _validator.ValidateStackNameUpdate("Enter the current stack name. Press ESC to go back.");
             if (oldName == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Update operation Failed..[/]");
+                _validator.Pause();
                 return;
             }
 
             if (_db.IsStackExists(oldName) <= 0)
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{oldName}' does not exist.[/]");
+                _validator.Pause();
                 return;
             }
 
-            string? newName = _validator.ValidateStackName();
+            string? newName = _validator.ValidateStackNameUpdate("Enter the new stack name. Press ESC to go back.");
             if (newName == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Update operation Failed..[/]");
+                _validator.Pause();
                 return;
             }
 
             if (_db.IsStackExists(newName) > 0)
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{newName}' already exists.[/]");
+                _validator.Pause();
                 return;
             }
 
             _db.UpdateStack(oldName, newName);
             AnsiConsole.MarkupLine($"[bold green]Stack '{oldName}' renamed to '{newName}'.[/]");
+            _validator.Pause();
         }
 
         public void ViewAllStacks()
         {
-            List<string> stacks = _db.GetAllStacks();
+            List<StackCard> stacks = _db.GetAllStacks();
 
             if (stacks.Count == 0)
             {
                 AnsiConsole.MarkupLine("[yellow]No stacks found.[/]");
+                _validator.Pause();
                 return;
             }
 
-            var table = new Table().AddColumn("Stack Name");
+            var table = new Table();
+            table.AddColumn("Stack Id");
+            table.AddColumn("Stack Name");
+
             foreach (var stack in stacks)
-                table.AddRow(stack);
+            {
+                table.AddRow(stack.StackId.ToString(), stack.StackName);
+            }
 
             AnsiConsole.Write(table);
+            _validator.Pause();
         }
     }
 }

@@ -1,9 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using StudyDeck.Models;
-using System;
-using System.Collections.Generic;
-using System.IO;
 
 namespace StudyDeck.Database
 {
@@ -27,8 +24,8 @@ namespace StudyDeck.Database
         {
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
-            using var command = new SqlCommand("INSERT INTO Stacks (Name) VALUES (@Name)", connection);
-            command.Parameters.AddWithValue("@Name", stackName);
+            using var command = new SqlCommand("INSERT INTO Stacks (StackName) VALUES (@stackName)", connection);
+            command.Parameters.AddWithValue("@stackName", stackName);
             command.ExecuteNonQuery();
         }
 
@@ -36,7 +33,7 @@ namespace StudyDeck.Database
         {
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
-            using var command = new SqlCommand("DELETE FROM Stacks WHERE Name = @Name", connection);
+            using var command = new SqlCommand("DELETE FROM Stacks WHERE StackName = @Name", connection);
             command.Parameters.AddWithValue("@Name", stackName);
             command.ExecuteNonQuery();
         }
@@ -45,8 +42,7 @@ namespace StudyDeck.Database
         {
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
-            using var command = new SqlCommand(
-                "UPDATE Stacks SET Name = @NewName WHERE Name = @OldName", connection);
+            using var command = new SqlCommand("UPDATE Stacks SET StackName = @NewName WHERE StackName = @OldName", connection);
             command.Parameters.AddWithValue("@NewName", newName);
             command.Parameters.AddWithValue("@OldName", oldName);
             command.ExecuteNonQuery();
@@ -56,9 +52,8 @@ namespace StudyDeck.Database
         {
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
-            using var command = new SqlCommand(
-                "SELECT COUNT(*) FROM Stacks WHERE Name = @Name", connection);
-            command.Parameters.AddWithValue("@Name", stackName);
+            using var command = new SqlCommand("SELECT COUNT(*) FROM Stacks WHERE StackName = @stackName", connection);
+            command.Parameters.AddWithValue("@stackName", stackName);
             return (int)command.ExecuteScalar();
         }
 
@@ -66,35 +61,37 @@ namespace StudyDeck.Database
         {
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
-            using var command = new SqlCommand(
-                "SELECT Id FROM Stacks WHERE Name = @Name", connection);
+            using var command = new SqlCommand("SELECT StackId FROM Stacks WHERE StackName = @Name", connection);
             command.Parameters.AddWithValue("@Name", stackName);
             var result = command.ExecuteScalar();
             return result == null ? -1 : (int)result;
         }
 
-        public List<string> GetAllStacks()
-        {
-            var stacks = new List<string>();
-
+        public List<StackCard> GetAllStacks()
+        { 
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
-            using var command = new SqlCommand("SELECT Name FROM Stacks ORDER BY Name", connection);
+            using var command = new SqlCommand("SELECT * FROM Stacks ORDER BY StackName", connection);
             using var reader = command.ExecuteReader();
+            var stacks = new List<StackCard>();
             while (reader.Read())
-                stacks.Add(reader.GetString(0));
+                stacks.Add(new StackCard
+                {
+                    StackId = reader.GetInt32(0),
+                    StackName = reader.GetString(1)
+                });
 
             return stacks;
         }
 
-        public void InsertFlashCard(string stackName, string question, string answer)
+        public void InsertFlashCard(int stackId, string question, string answer)
         {
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
             using var command = new SqlCommand(
-                "INSERT INTO FlashCards (StackName, Question, Answer) VALUES (@StackName, @Question, @Answer)",
+                "INSERT INTO FlashCards (StackId, FlashcardFront, FlashcardBack) VALUES (@StackId, @Question, @Answer)",
                 connection);
-            command.Parameters.AddWithValue("@StackName", stackName);
+            command.Parameters.AddWithValue("@StackId", stackId);
             command.Parameters.AddWithValue("@Question", question);
             command.Parameters.AddWithValue("@Answer", answer);
             command.ExecuteNonQuery();
@@ -104,7 +101,7 @@ namespace StudyDeck.Database
         {
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
-            using var command = new SqlCommand("DELETE FROM FlashCards WHERE Id = @Id", connection);
+            using var command = new SqlCommand("DELETE FROM FlashCards WHERE FlashcardId = @Id", connection);
             command.Parameters.AddWithValue("@Id", flashcardId);
             command.ExecuteNonQuery();
         }
@@ -114,7 +111,7 @@ namespace StudyDeck.Database
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
             using var command = new SqlCommand(
-                "UPDATE FlashCards SET Question = @Question, Answer = @Answer WHERE Id = @Id",
+                "UPDATE FlashCards SET FlashcardFront = @Question, FlashcardBack = @Answer WHERE FlashcardId = @Id",
                 connection);
             command.Parameters.AddWithValue("@Question", question);
             command.Parameters.AddWithValue("@Answer", answer);
@@ -127,21 +124,21 @@ namespace StudyDeck.Database
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
             using var command = new SqlCommand(
-                "SELECT COUNT(*) FROM FlashCards WHERE Id = @Id", connection);
+                "SELECT COUNT(*) FROM FlashCards WHERE FlashcardId = @Id", connection);
             command.Parameters.AddWithValue("@Id", flashcardId);
             return (int)command.ExecuteScalar();
         }
 
-        public List<FlashCard> GetFlashCardsByStack(string stackName)
+        public List<FlashCard> GetFlashCardsByStack(int stackId)
         {
             var cards = new List<FlashCard>();
 
             using var connection = new SqlConnection(_connectionString);
             connection.Open();
             using var command = new SqlCommand(
-                "SELECT Id, StackId, Question, Answer FROM FlashCards WHERE StackName = @StackName",
+                "SELECT FlashcardId, StackId, FlashcardFront, FlashcardBack FROM FlashCards WHERE StackId = @stackId",
                 connection);
-            command.Parameters.AddWithValue("@StackName", stackName);
+            command.Parameters.AddWithValue("@StackId", stackId);
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
@@ -155,6 +152,56 @@ namespace StudyDeck.Database
             }
 
             return cards;
+        }
+        public void InsertStudySession(int stackId, string stackName, double score)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            connection.Open();
+            string query = @"
+            INSERT INTO StudySessions (StackId, StackName, Score)
+            VALUES (@StackId, @StackName, @Score)";
+
+            using var command = new SqlCommand(query, connection);
+
+            command.Parameters.AddWithValue("@StackId", stackId);
+            command.Parameters.AddWithValue("@StackName", stackName);
+            command.Parameters.AddWithValue("@Score", score);
+
+            command.ExecuteNonQuery();
+        }
+
+        
+        public List<MonthlyStudyReport> MonthlyStudyReport(int year)
+        {
+            List<MonthlyStudyReport> reports = new List<MonthlyStudyReport>();
+
+            using var connection = new SqlConnection(_connectionString);
+            connection.Open();
+            string query = @"
+        SELECT
+            MONTH(SessionDate) AS Month,
+            COUNT(*) AS TotalSessions,
+            AVG(Score) AS AverageScore
+        FROM StudySessions
+        WHERE YEAR(SessionDate) = @Year
+        GROUP BY MONTH(SessionDate)
+        ORDER BY Month;";
+            using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@Year", year);
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                reports.Add(new MonthlyStudyReport
+                {
+                    Year = year,
+                    Month = reader.GetInt32(0),
+                    TotalSession = reader.GetInt32(1),
+                    AverageScore = Convert.ToDouble(reader.GetDecimal(2))
+                });
+            }
+
+            return reports;
         }
     }
 }

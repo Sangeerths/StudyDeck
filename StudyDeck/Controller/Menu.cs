@@ -5,13 +5,15 @@ public class Menu
 {
     private readonly FlashCardService _flashCardService;
     private readonly StackService _stackService;
+    private readonly StudySessionService _studySessionService;
+    private readonly ReportService _reportService;
 
     private enum MainMenuOption
     {
         ManageStacks,
         ManageFlashCards,
         StudySession,
-        ViewStudySession,
+        Report,
         Exit
     }
 
@@ -32,6 +34,35 @@ public class Menu
         ViewAll,
         GoBack
     }
+
+    private enum StudySessionOption
+    {
+        StartSession,
+        ViewAllSession,
+        GoBack
+    }
+    private enum ReportOption
+    {
+        TotalSessions,
+        AverageScore,
+        GoBack
+    }
+
+    public static void ShowHeader()
+    {
+        AnsiConsole.Clear();
+
+        AnsiConsole.Write(
+            new FigletText("StudyDeck")
+                .Centered()
+                .Color(Color.Cyan));
+
+        AnsiConsole.Write(
+            new Rule("[yellow]Flashcard Learning System[/]"));
+
+        AnsiConsole.WriteLine();
+    }
+
     private T PromptEnum<T>(string title, params (string Label, T Value)[] options) where T : struct
     {
         var labels = new List<string>();
@@ -46,15 +77,17 @@ public class Menu
         string selected = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
                 .Title(title)
-                .AddChoices(labels));   
+                .AddChoices(labels));
 
         return map[selected];
     }
 
-    public Menu() 
+    public Menu()
     {
         _flashCardService = new FlashCardService();
         _stackService = new StackService();
+        _studySessionService = new StudySessionService();
+        _reportService = new ReportService();
     }
 
     public void Start()
@@ -63,12 +96,13 @@ public class Menu
 
         while (running)
         {
+            ShowHeader();
             var choice = PromptEnum<MainMenuOption>(
                 "Choose your operation:",
                 ("Manage Stacks", MainMenuOption.ManageStacks),
                 ("Manage FlashCards", MainMenuOption.ManageFlashCards),
                 ("Study Session", MainMenuOption.StudySession),
-                ("View Study Session", MainMenuOption.ViewStudySession),
+                ("View Study Session", MainMenuOption.Report),
                 ("Exit", MainMenuOption.Exit));
 
             switch (choice)
@@ -80,10 +114,10 @@ public class Menu
                     ManageFlashCardsMenu();
                     break;
                 case MainMenuOption.StudySession:
-                    RunStudySession();
+                    ManageStudySession();
                     break;
-                case MainMenuOption.ViewStudySession:
-                    ViewStudySession();
+                case MainMenuOption.Report:
+                    ManageReport();
                     break;
                 case MainMenuOption.Exit:
                     running = false;
@@ -100,6 +134,7 @@ public class Menu
 
         while (inSubMenu)
         {
+            ShowHeader();
             var choice = PromptEnum<StackMenuOption>(
                 "Choose Stack Operation:",
                 ("Insert Stack", StackMenuOption.Insert),
@@ -132,6 +167,7 @@ public class Menu
             catch (Exception ex)
             {
                 AnsiConsole.MarkupLine($"[red]Error:[/] {ex.Message}");
+
             }
         }
     }
@@ -142,6 +178,7 @@ public class Menu
 
         while (inSubMenu)
         {
+            ShowHeader();
             var choice = PromptEnum<FlashCardMenuOption>(
                 "Choose FlashCard Operation:",
                 ("Insert FlashCard", FlashCardMenuOption.Insert),
@@ -155,16 +192,16 @@ public class Menu
                 switch (choice)
                 {
                     case FlashCardMenuOption.Insert:
-                        InsertFlashCard();
+                        _flashCardService.InsertFlashCard();
                         break;
                     case FlashCardMenuOption.Delete:
-                        DeleteFlashCard();
+                        _flashCardService.DeleteFlashCard();
                         break;
                     case FlashCardMenuOption.Update:
-                        UpdateFlashCard();
+                        _flashCardService.UpdateFlashCard();
                         break;
                     case FlashCardMenuOption.ViewAll:
-                        ViewAllFlashCards();
+                        _flashCardService.ViewAllFlashCards();
                         break;
                     case FlashCardMenuOption.GoBack:
                         inSubMenu = false;
@@ -178,5 +215,77 @@ public class Menu
         }
     }
 
-}
+    private void ManageStudySession()
+    {
+        var inSubMenu = true;
+        while (inSubMenu)
+        {
+            ShowHeader();
+            var choice = PromptEnum<StudySessionOption>(
+                "Choose StudySession Operation:",
+                ("Start Study Session", StudySessionOption.StartSession),
+                ("View All StudySession", StudySessionOption.ViewAllSession),
+                ("Go Back", StudySessionOption.GoBack));
+
+
+            try
+            {
+                switch (choice)
+                {
+                    case StudySessionOption.StartSession:
+                        _studySessionService.StudySession();
+                        break;
+                    case StudySessionOption.ViewAllSession:
+                        //_studySessionService.
+                        break;
+
+                    case StudySessionOption.GoBack:
+                        inSubMenu = false;
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                AnsiConsole.MarkupLine($"[red]Error:[/] {ex.Message}");
+            }
+        }
+
+    }
+
+    private void ManageReport()
+    {
+        var inSubMenu = true;
+        while (inSubMenu)
+        {
+            ShowHeader();
+            var choice = PromptEnum<ReportOption>(
+                "Choose an Operation",
+                ("Total Session", ReportOption.TotalSessions),
+                ("Average Score", ReportOption.AverageScore),
+                ("Go Back", ReportOption.GoBack));
+
+            try
+            {
+                switch (choice)
+                {
+                    case ReportOption.TotalSessions:
+                        _reportService.TotalSessionPerMonth();
+                        break;
+                    case ReportOption.AverageScore:
+                        _reportService.AverageScorePerMonth();
+                        break;
+                    case ReportOption.GoBack:
+                        inSubMenu = false;
+                        break;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                AnsiConsole.MarkupLine($"[red]Error:[/] {ex.Message}");
+
+            }
+        }
+
+    }
 }

@@ -59,6 +59,31 @@ namespace StudyDeck.Validation
                 if (trimmed.Length < 3 || trimmed.Length > 50)
                 {
                     AnsiConsole.MarkupLine("[bold red]Invalid stack name. Please enter a valid stack name (3-50 characters).[/]");
+                   
+                    continue;
+                }
+
+                return trimmed;
+            }
+        }
+
+      
+
+        public string? ValidateStackNameUpdate(string prompt)
+        {
+            while (true)
+            {
+                AnsiConsole.MarkupLine($"[bold yellow]{prompt}[/]");
+
+                string? input = ReadLineWithEscape();
+                if (input == null)
+                    return null;
+
+                string trimmed = input.Trim();
+
+                if (trimmed.Length < 3 || trimmed.Length > 50)
+                {
+                    AnsiConsole.MarkupLine("[bold red]Invalid stack name.[/]");
                     continue;
                 }
 
@@ -126,6 +151,37 @@ namespace StudyDeck.Validation
 
                 return id;
             }
+        }
+        public int ValidateYear()
+        {
+            while (true)
+            {
+                AnsiConsole.MarkupLine("[bold yellow]Enter the Year (e.g., 2026). Press ESC to go back.[/]");
+                string? input = ReadLineWithEscape();
+
+                if (input == null) return -1;
+
+                if (!int.TryParse(input.Trim(), out int year))
+                {
+                    AnsiConsole.MarkupLine("[bold red]Invalid input. Please enter a valid 4-digit year number.[/]");
+                    continue;
+                }
+
+                int currentYear = DateTime.Now.Year;
+                if (year < 1 || year > currentYear)
+                {
+                    AnsiConsole.MarkupLine($"[bold red]Invalid Year. Please enter a year between 1 and {currentYear}.[/]");
+                    continue;
+                }
+
+                return year;
+            }
+        }
+        public void Pause()
+        {
+            AnsiConsole.MarkupLine("");
+            AnsiConsole.MarkupLine("[grey]Press Enter to continue...[/]");
+            Console.ReadLine();
         }
     }
 }
