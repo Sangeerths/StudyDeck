@@ -24,9 +24,8 @@ namespace StudyDeck.Services
             {
                 _consoleUI.ShowHeader();
                 var stacks = _session.GetAllStacks();
-
-                string search = AnsiConsole.Ask<string>(
-                    "Search stack (leave blank to show all):");
+                AnsiConsole.MarkupLine("[yellow]Search stack (leave blank to show all):[/]");
+                string search = Console.ReadLine() ?? string.Empty;
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
@@ -51,14 +50,12 @@ namespace StudyDeck.Services
                         .MoreChoicesText("[grey](Use ↑ ↓ to scroll)[/]")
                         .UseConverter(s => s.StackName)
                         .AddChoices(stacks));
-
                 bool studyCurrentStack = true;
 
                 while (studyCurrentStack)
                 {
                     _consoleUI.ShowHeader();
                     RunQuiz(selectedStack);
-
                     string choice = AnsiConsole.Prompt(
                         new SelectionPrompt<string>()
                             .Title("What would you like to do?")
@@ -94,7 +91,6 @@ namespace StudyDeck.Services
             }
             for(int i=0;i<totalQuestions;i++)
             {
-            
             FlashCard flashCard = flashCards[i];
                 AnsiConsole.Clear();
                 _consoleUI.ShowHeader();
@@ -102,6 +98,7 @@ namespace StudyDeck.Services
                 AnsiConsole.MarkupLine($"\n[cyan]{flashCard.Question}[/]\n");
                 string userAnswer = AnsiConsole.Ask<string>("[green]Your Answer:[/]");
                 bool isCorrect = userAnswer.Trim().Equals(flashCard.Answer.Trim(), StringComparison.OrdinalIgnoreCase);
+
                 if (isCorrect)
                 {
                     correctCount++;
@@ -118,13 +115,10 @@ namespace StudyDeck.Services
                 _consoleUI.ShowHeader();
             }
             
-
             double score = (double)correctCount / totalQuestions * 100;
-
             AnsiConsole.Write(
                 new Rule("[green]Study Session Complete[/]")
                     .RuleStyle("green"));
-
             AnsiConsole.MarkupLine($"[cyan]Total Questions:[/] {totalQuestions}");
             AnsiConsole.MarkupLine($"[green]Correct:[/] {correctCount}");
             AnsiConsole.MarkupLine($"[red]Wrong:[/] {totalQuestions - correctCount}");
@@ -144,5 +138,37 @@ namespace StudyDeck.Services
             return score;
         }
 
+        public void ViewAllStudySession()
+        {
+            List<StudySession> sessions = _session.GetAllStudySessions();
+            if (sessions.Count == 0)
+            {
+                AnsiConsole.MarkupLine(
+                    "[yellow]No study sessions found.[/]");
+
+                _consoleUI.Pause();
+                return;
+            }
+
+            var table = new Table();
+
+            table.AddColumn("Session Id");
+            table.AddColumn("Stack Name");
+            table.AddColumn("Session Date");
+            table.AddColumn("Score");
+
+            foreach (var session in sessions)
+            {
+                table.AddRow(
+                    session.StudySessionId.ToString(),
+                    session.StackName,
+                    session.SessionDate.ToString("dd-MM-yyyy HH:mm"),
+                    $"{session.Score:F1}%");
+            }
+
+            AnsiConsole.Write(table);
+
+            _consoleUI.Pause();
+        }
     }
 }

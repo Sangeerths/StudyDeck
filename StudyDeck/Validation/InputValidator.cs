@@ -1,6 +1,5 @@
 ﻿using Spectre.Console;
 using StudyDeck.Models;
-using System;
 using System.Text;
 
 namespace StudyDeck.Validation
@@ -50,7 +49,6 @@ namespace StudyDeck.Validation
             while (true)
             {
                 AnsiConsole.MarkupLine("[bold yellow]Enter the name of the Stack (3-50 characters). Press ESC to go back.[/]");
-
                 string? input = ReadLineWithEscape();
                 if (input == null) return null; 
 
@@ -59,7 +57,6 @@ namespace StudyDeck.Validation
                 if (trimmed.Length < 3 || trimmed.Length > 50)
                 {
                     AnsiConsole.MarkupLine("[bold red]Invalid stack name. Please enter a valid stack name (3-50 characters).[/]");
-                   
                     continue;
                 }
 
@@ -67,14 +64,11 @@ namespace StudyDeck.Validation
             }
         }
 
-      
-
         public string? ValidateStackNameUpdate(string prompt)
         {
             while (true)
             {
                 AnsiConsole.MarkupLine($"[bold yellow]{prompt}[/]");
-
                 string? input = ReadLineWithEscape();
                 if (input == null)
                     return null;
@@ -98,7 +92,6 @@ namespace StudyDeck.Validation
             while (true)
             {
                 AnsiConsole.MarkupLine("[bold yellow]Enter the Front of the FlashCard. Press ESC to go back.[/]");
-
                 string? input = ReadLineWithEscape();
                 if (input == null) return null;
 
@@ -139,7 +132,6 @@ namespace StudyDeck.Validation
             while (true)
             {
                 AnsiConsole.MarkupLine("[bold yellow]Enter the Id. Press ESC to go back.[/]");
-
                 string? input = ReadLineWithEscape();
                 if (input == null) return -1; 
 
@@ -158,7 +150,6 @@ namespace StudyDeck.Validation
             {
                 AnsiConsole.MarkupLine("[bold yellow]Enter the Year (e.g., 2026). Press ESC to go back.[/]");
                 string? input = ReadLineWithEscape();
-
                 if (input == null) return -1;
 
                 if (!int.TryParse(input.Trim(), out int year))
@@ -176,7 +167,6 @@ namespace StudyDeck.Validation
 
                 return year;
             }
-        }
-      
+        } 
     }
 }

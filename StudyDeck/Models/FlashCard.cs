@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace StudyDeck.Models
+﻿namespace StudyDeck.Models
 {
     public class FlashCard
     {
