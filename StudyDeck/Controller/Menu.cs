@@ -1,5 +1,6 @@
 ﻿using Spectre.Console;
 using StudyDeck.Services;
+using StudyDeck.Validation;
 
 public class Menu
 {
@@ -7,6 +8,7 @@ public class Menu
     private readonly StackService _stackService;
     private readonly StudySessionService _studySessionService;
     private readonly ReportService _reportService;
+    private readonly ConsoleUI _consoleUI;
 
     private enum MainMenuOption
     {
@@ -48,21 +50,6 @@ public class Menu
         GoBack
     }
 
-    public static void ShowHeader()
-    {
-        AnsiConsole.Clear();
-
-        AnsiConsole.Write(
-            new FigletText("StudyDeck")
-                .Centered()
-                .Color(Color.Cyan));
-
-        AnsiConsole.Write(
-            new Rule("[yellow]Flashcard Learning System[/]"));
-
-        AnsiConsole.WriteLine();
-    }
-
     private T PromptEnum<T>(string title, params (string Label, T Value)[] options) where T : struct
     {
         var labels = new List<string>();
@@ -88,6 +75,7 @@ public class Menu
         _stackService = new StackService();
         _studySessionService = new StudySessionService();
         _reportService = new ReportService();
+        _consoleUI = new ConsoleUI();
     }
 
     public void Start()
@@ -96,13 +84,13 @@ public class Menu
 
         while (running)
         {
-            ShowHeader();
+            _consoleUI.ShowHeader();
             var choice = PromptEnum<MainMenuOption>(
                 "Choose your operation:",
                 ("Manage Stacks", MainMenuOption.ManageStacks),
                 ("Manage FlashCards", MainMenuOption.ManageFlashCards),
                 ("Study Session", MainMenuOption.StudySession),
-                ("View Study Session", MainMenuOption.Report),
+                ("Report", MainMenuOption.Report),
                 ("Exit", MainMenuOption.Exit));
 
             switch (choice)
@@ -134,7 +122,7 @@ public class Menu
 
         while (inSubMenu)
         {
-            ShowHeader();
+            _consoleUI.ShowHeader();
             var choice = PromptEnum<StackMenuOption>(
                 "Choose Stack Operation:",
                 ("Insert Stack", StackMenuOption.Insert),
@@ -167,7 +155,7 @@ public class Menu
             catch (Exception ex)
             {
                 AnsiConsole.MarkupLine($"[red]Error:[/] {ex.Message}");
-
+                _consoleUI.Pause();
             }
         }
     }
@@ -178,7 +166,7 @@ public class Menu
 
         while (inSubMenu)
         {
-            ShowHeader();
+            _consoleUI.ShowHeader();
             var choice = PromptEnum<FlashCardMenuOption>(
                 "Choose FlashCard Operation:",
                 ("Insert FlashCard", FlashCardMenuOption.Insert),
@@ -211,6 +199,7 @@ public class Menu
             catch (Exception ex)
             {
                 AnsiConsole.MarkupLine($"[red]Error:[/] {ex.Message}");
+                _consoleUI.Pause();
             }
         }
     }
@@ -220,7 +209,7 @@ public class Menu
         var inSubMenu = true;
         while (inSubMenu)
         {
-            ShowHeader();
+            _consoleUI.ShowHeader();
             var choice = PromptEnum<StudySessionOption>(
                 "Choose StudySession Operation:",
                 ("Start Study Session", StudySessionOption.StartSession),
@@ -247,6 +236,7 @@ public class Menu
             catch (Exception ex)
             {
                 AnsiConsole.MarkupLine($"[red]Error:[/] {ex.Message}");
+                _consoleUI.Pause();
             }
         }
 
@@ -257,7 +247,7 @@ public class Menu
         var inSubMenu = true;
         while (inSubMenu)
         {
-            ShowHeader();
+            _consoleUI.ShowHeader();
             var choice = PromptEnum<ReportOption>(
                 "Choose an Operation",
                 ("Total Session", ReportOption.TotalSessions),
@@ -283,7 +273,7 @@ public class Menu
             catch (Exception ex)
             {
                 AnsiConsole.MarkupLine($"[red]Error:[/] {ex.Message}");
-
+                _consoleUI.Pause();
             }
         }
 

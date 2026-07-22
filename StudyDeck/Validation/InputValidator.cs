@@ -177,11 +177,6 @@ namespace StudyDeck.Validation
                 return year;
             }
         }
-        public void Pause()
-        {
-            AnsiConsole.MarkupLine("");
-            AnsiConsole.MarkupLine("[grey]Press Enter to continue...[/]");
-            Console.ReadLine();
-        }
+      
     }
 }

@@ -11,10 +11,12 @@ namespace StudyDeck.Services
     {
         private readonly DbSession _db;
         private readonly InputValidator _validator = new InputValidator();
+        private readonly ConsoleUI _consoleUI;
 
         public StackService()
         {
             _db = new DbSession();
+            _consoleUI = new ConsoleUI();
         }
 
         public void InsertStack()
@@ -23,20 +25,20 @@ namespace StudyDeck.Services
             if (stackName == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Insertion operation Failed..[/]");
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
 
             if (_db.IsStackExists(stackName) > 0)
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' already exists.[/]");
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
 
             _db.InsertStack(stackName);
             AnsiConsole.MarkupLine($"[bold green]Stack '{stackName}' inserted successfully![/]");
-            _validator.Pause();
+            _consoleUI.Pause();
 
 
         }
@@ -47,7 +49,7 @@ namespace StudyDeck.Services
             if (stackName == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Deletion operation Failed..[/]");
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
 
@@ -61,7 +63,7 @@ namespace StudyDeck.Services
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' does not exist.[/]");
             }
-            _validator.Pause();
+            _consoleUI.Pause();
         }
 
         public void UpdateStack()
@@ -70,14 +72,14 @@ namespace StudyDeck.Services
             if (oldName == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Update operation Failed..[/]");
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
 
             if (_db.IsStackExists(oldName) <= 0)
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{oldName}' does not exist.[/]");
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
 
@@ -85,20 +87,20 @@ namespace StudyDeck.Services
             if (newName == null)
             {
                 AnsiConsole.MarkupLine("[bold red]Update operation Failed..[/]");
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
 
             if (_db.IsStackExists(newName) > 0)
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{newName}' already exists.[/]");
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
 
             _db.UpdateStack(oldName, newName);
             AnsiConsole.MarkupLine($"[bold green]Stack '{oldName}' renamed to '{newName}'.[/]");
-            _validator.Pause();
+            _consoleUI.Pause();
         }
 
         public void ViewAllStacks()
@@ -108,7 +110,7 @@ namespace StudyDeck.Services
             if (stacks.Count == 0)
             {
                 AnsiConsole.MarkupLine("[yellow]No stacks found.[/]");
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
 
@@ -122,7 +124,7 @@ namespace StudyDeck.Services
             }
 
             AnsiConsole.Write(table);
-            _validator.Pause();
+            _consoleUI.Pause();
         }
     }
 }

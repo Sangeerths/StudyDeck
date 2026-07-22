@@ -13,11 +13,13 @@ namespace StudyDeck.Services
     {
         private readonly InputValidator _validator;
         private readonly DbSession _session;
+        private readonly ConsoleUI _consoleUI;
 
         public ReportService()
         {
             _validator = new InputValidator();
             _session = new DbSession();
+            _consoleUI = new ConsoleUI();
         }
 
         public void TotalSessionPerMonth()
@@ -26,7 +28,7 @@ namespace StudyDeck.Services
             if(year == -1)
             {
                 AnsiConsole.MarkupLine("[bold red] Entered Year is wrong[/]");
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
             var reports = _session.MonthlyStudyReport(year);
@@ -42,7 +44,7 @@ namespace StudyDeck.Services
             }
 
             AnsiConsole.Write(table);
-            _validator.Pause();
+            _consoleUI.Pause();
         }
 
         public void AverageScorePerMonth()
@@ -50,7 +52,7 @@ namespace StudyDeck.Services
             int year = _validator.ValidateYear();
             if (year == -1)
             {
-                _validator.Pause();
+                _consoleUI.Pause();
                 return;
             }
             var reports = _session.MonthlyStudyReport(year);
@@ -65,7 +67,7 @@ namespace StudyDeck.Services
             }
 
             AnsiConsole.Write(table);
-            _validator.Pause();
+            _consoleUI.Pause();
         }
     }
     }

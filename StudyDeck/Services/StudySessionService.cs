@@ -9,10 +9,12 @@ namespace StudyDeck.Services
     {
         private readonly InputValidator _validator;
         private readonly DbSession _session;
+        private readonly ConsoleUI _consoleUI;
         public StudySessionService()
         {
             _validator = new InputValidator();
             _session = new DbSession();
+            _consoleUI = new ConsoleUI();
             
         }
 
@@ -20,6 +22,7 @@ namespace StudyDeck.Services
         {
             while (true)
             {
+                _consoleUI.ShowHeader();
                 var stacks = _session.GetAllStacks();
 
                 string search = AnsiConsole.Ask<string>(
@@ -37,7 +40,7 @@ namespace StudyDeck.Services
                 if (!stacks.Any())
                 {
                     AnsiConsole.MarkupLine("[red]No stacks found.[/]");
-                    _validator.Pause();
+                    _consoleUI.Pause();
                     return;
                 }
 
@@ -53,6 +56,7 @@ namespace StudyDeck.Services
 
                 while (studyCurrentStack)
                 {
+                    _consoleUI.ShowHeader();
                     RunQuiz(selectedStack);
 
                     string choice = AnsiConsole.Prompt(
@@ -93,6 +97,7 @@ namespace StudyDeck.Services
             
             FlashCard flashCard = flashCards[i];
                 AnsiConsole.Clear();
+                _consoleUI.ShowHeader();
                 AnsiConsole.Write(new Rule($"Question {i + 1} / {totalQuestions}").RuleStyle("yellow"));
                 AnsiConsole.MarkupLine($"\n[cyan]{flashCard.Question}[/]\n");
                 string userAnswer = AnsiConsole.Ask<string>("[green]Your Answer:[/]");
@@ -108,10 +113,11 @@ namespace StudyDeck.Services
                     AnsiConsole.MarkupLine($"[yellow]Correct Answer:[/] {flashCard.Answer}");
                 }
 
-                _validator.Pause();
+                _consoleUI.Pause();
                 AnsiConsole.Clear();
+                _consoleUI.ShowHeader();
             }
-            AnsiConsole.Clear();
+            
 
             double score = (double)correctCount / totalQuestions * 100;
 
@@ -132,8 +138,9 @@ namespace StudyDeck.Services
             {
                 _session.InsertStudySession(card.StackId,card.StackName, score);
             }
-            _validator.Pause();
+            _consoleUI.Pause();
             AnsiConsole.Clear();
+            _consoleUI.ShowHeader();
             return score;
         }
 
