@@ -166,7 +166,6 @@ namespace StudyDeck.Database
             command.Parameters.AddWithValue("@StackId", stackId);
             command.Parameters.AddWithValue("@StackName", stackName);
             command.Parameters.AddWithValue("@Score", score);
-
             command.ExecuteNonQuery();
         }
 
@@ -202,6 +201,47 @@ namespace StudyDeck.Database
             }
 
             return reports;
+        }
+
+        public List<StudySession> GetAllStudySessions()
+        {
+            var sessions = new List<StudySession>();
+            using var connection = new SqlConnection(_connectionString);
+            connection.Open();
+            using var command = new SqlCommand(
+                @"SELECT 
+            StudySessionId,
+            StackId,
+            StackName,
+            SessionDate,
+            Score
+          FROM StudySessions
+          ORDER BY SessionDate DESC",
+                connection);
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                sessions.Add(new StudySession
+                {
+                    StudySessionId = reader.GetInt32(
+                        reader.GetOrdinal("StudySessionId")),
+
+                    StackId = reader.GetInt32(
+                        reader.GetOrdinal("StackId")),
+
+                    StackName = reader.GetString(
+                        reader.GetOrdinal("StackName")),
+
+                    SessionDate = reader.GetDateTime(
+                        reader.GetOrdinal("SessionDate")),
+
+                    Score = reader.GetDecimal(
+                        reader.GetOrdinal("Score"))
+                });
+            }
+
+            return sessions;
         }
     }
 }

@@ -1,11 +1,7 @@
 ﻿using Spectre.Console;
 using StudyDeck.Database;
 using StudyDeck.Validation;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Net.Http.Headers;
-using System.Text;
 
 namespace StudyDeck.Services
 {
@@ -31,8 +27,8 @@ namespace StudyDeck.Services
                 _consoleUI.Pause();
                 return;
             }
-            var reports = _session.MonthlyStudyReport(year);
 
+            var reports = _session.MonthlyStudyReport(year);
             Table table = new Table().Border(TableBorder.Rounded).Title($"[yellow]Study Report - {year}[/]");
             table.AddColumn("[cyan]Month[/]");
             table.AddColumn(new TableColumn("[green]Sessions[/]").Centered());
@@ -55,6 +51,7 @@ namespace StudyDeck.Services
                 _consoleUI.Pause();
                 return;
             }
+
             var reports = _session.MonthlyStudyReport(year);
             Table table = new Table().Border(TableBorder.Rounded).Title($"[yellow]Average Session Score Report - {year}[/]");
             table.AddColumn("[cyan]Month[/]");
@@ -70,5 +67,5 @@ namespace StudyDeck.Services
             _consoleUI.Pause();
         }
     }
-    }
+}
 

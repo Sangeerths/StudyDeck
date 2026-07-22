@@ -1,7 +1,4 @@
 ﻿using Spectre.Console;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace StudyDeck.Validation
 {
@@ -17,18 +14,13 @@ namespace StudyDeck.Validation
         public void ShowHeader()
         {
             AnsiConsole.Clear();
-
             AnsiConsole.Write(
                 new FigletText("StudyDeck")
                     .Centered()
                     .Color(Color.Cyan));
-
             AnsiConsole.Write(
                 new Rule("[yellow]Flashcard Learning System[/]"));
-
             AnsiConsole.WriteLine();
         }
     }
-
-
 }

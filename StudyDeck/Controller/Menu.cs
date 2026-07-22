@@ -216,7 +216,6 @@ public class Menu
                 ("View All StudySession", StudySessionOption.ViewAllSession),
                 ("Go Back", StudySessionOption.GoBack));
 
-
             try
             {
                 switch (choice)
@@ -225,9 +224,8 @@ public class Menu
                         _studySessionService.StudySession();
                         break;
                     case StudySessionOption.ViewAllSession:
-                        //_studySessionService.
+                        _studySessionService.ViewAllStudySession();
                         break;
-
                     case StudySessionOption.GoBack:
                         inSubMenu = false;
                         break;

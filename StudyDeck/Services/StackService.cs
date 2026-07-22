@@ -2,8 +2,6 @@
 using StudyDeck.Database;
 using StudyDeck.Models;
 using StudyDeck.Validation;
-using System;
-using System.Collections.Generic;
 
 namespace StudyDeck.Services
 {
@@ -63,6 +61,7 @@ namespace StudyDeck.Services
             {
                 AnsiConsole.MarkupLine($"[bold red]Stack '{stackName}' does not exist.[/]");
             }
+
             _consoleUI.Pause();
         }
 
